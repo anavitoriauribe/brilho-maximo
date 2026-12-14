@@ -12,8 +12,3 @@ Route::get('/user', function (Request $request) {
 })->middleware('auth:sanctum');
 
 
-// Cria automaticamente todas as rotas de CRUD (GET, POST, PUT, DELETE) para cada recurso
-Route::apiResource('clientes', ClienteController::class);
-Route::apiResource('veiculos', VeiculoController::class);
-Route::apiResource('servicos', ServicoController::class);
-Route::apiResource('agendamentos', AgendamentoController::class);
