@@ -74,6 +74,6 @@ php artisan serve
 *Acesse no navegador: http://127.0.0.1:8000*
 
 👩‍💻 Autoras
-Ana Vitória Uribe e Evelyn
+Ana Vitória Uribe e Evelyn Munhoz
 
 
