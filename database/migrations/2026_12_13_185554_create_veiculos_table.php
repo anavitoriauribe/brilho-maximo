@@ -19,6 +19,7 @@ return new class extends Migration
         $table->string('marca')->nullable(); // Ex: Honda, Chevrolet (opcional)
         $table->string('placa')->unique(); // Placa única (não permite duplicar)
         $table->string('cor')->nullable(); // Cor do carro (opcional)
+        $table->integer('ano')->nullable();// Cria a coluna 'ano' do tipo número inteiro, permitindo que o campo fique vazio (opcional)
         $table->timestamps();
     });
 }

@@ -7,59 +7,57 @@ use Illuminate\Http\Request;
 
 class ClienteController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
+    // Lista todos os clientes em ordem alfabética com a contagem de veículos
     public function index()
     {
-        //
+        $clientes = Cliente::withCount('veiculos')->orderBy('nome')->get();
+        return view('clientes.index', compact('clientes'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
+    // Exibe o formulário de cadastro de cliente
     public function create()
     {
-        //
+        return view('clientes.create');
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
+    // Valida e salva um novo cliente no banco
     public function store(Request $request)
     {
-        //
+        $dados = $request->validate([
+            'nome' => 'required|string|max:255',
+            'telefone' => 'required|string|max:20',
+            'email' => 'nullable|email|max:255',
+        ]);
+
+        Cliente::create($dados);
+
+        return redirect()->route('clientes.index')->with('sucesso', 'Cliente cadastrado com sucesso!');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Cliente $cliente)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
+    // Exibe o formulário de edição com os dados do cliente
     public function edit(Cliente $cliente)
     {
-        //
+        return view('clientes.edit', compact('cliente'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
+    // Atualiza os dados do cliente no banco
     public function update(Request $request, Cliente $cliente)
     {
-        //
+        $dados = $request->validate([
+            'nome' => 'required|string|max:255',
+            'telefone' => 'required|string|max:20',
+            'email' => 'nullable|email|max:255',
+        ]);
+
+        $cliente->update($dados);
+
+        return redirect()->route('clientes.index')->with('sucesso', 'Cliente atualizado com sucesso!');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
+    // Remove o cliente do banco
     public function destroy(Cliente $cliente)
     {
-        //
+        $cliente->delete();
+        return redirect()->route('clientes.index')->with('sucesso', 'Cliente excluído com sucesso!');
     }
 }

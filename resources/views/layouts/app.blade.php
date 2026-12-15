@@ -74,18 +74,21 @@
             </button>
 
             <div class="collapse navbar-collapse" id="menuPrincipal">
-                <ul class="navbar-nav mx-auto gap-3">
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('servicos.*') ? 'active' : '' }}" href="{{ route('servicos.index') }}">Serviços</a>
-                    </li>
-                    <!-- Espaço reservado para os módulos da Evelyn -->
-                    <li class="nav-item">
-                        <span class="nav-link disabled opacity-50">Clientes (Evelyn)</span>
-                    </li>
-                    <li class="nav-item">
-                        <span class="nav-link disabled opacity-50">Agendamentos (Evelyn)</span>
-                    </li>
-                </ul>
+               <!-- Links de navegação de todos os módulos -->
+            <ul class="navbar-nav mx-auto gap-3">
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('servicos.*') ? 'active' : '' }}" href="{{ route('servicos.index') }}">Serviços</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('clientes.*') ? 'active' : '' }}" href="{{ route('clientes.index') }}">Clientes</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('veiculos.*') ? 'active' : '' }}" href="{{ route('veiculos.index') }}">Veículos</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('agendamentos.*') ? 'active' : '' }}" href="{{ route('agendamentos.index') }}">Agendamentos</a>
+                </li>
+            </ul>
 
                 <a href="{{ route('servicos.create') }}" class="btn btn-gold px-3 py-2">
                     <i class="bi bi-plus-lg me-1"></i> Novo Serviço
