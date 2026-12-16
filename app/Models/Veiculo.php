@@ -10,7 +10,7 @@ class Veiculo extends Model
     use HasFactory;
 
     /**
-     * Campos permitidos para atribuição em massa.
+     * Campos permitidos para atribuição em massa (Mass Assignment).
      */
     protected $fillable = [
         'cliente_id',
@@ -29,7 +29,7 @@ class Veiculo extends Model
     }
 
     /**
-     * Relacionamento 1:N — Um veículo pode ter vários agendamentos.
+     * Relacionamento 1:N — Um veículo pode possuir vários agendamentos.
      */
     public function agendamentos()
     {
@@ -37,7 +37,7 @@ class Veiculo extends Model
     }
 
     /**
-     * Regra de domínio: verifica se o veículo realmente pertence ao cliente informado.
+     * Regra de domínio: verifica se o veículo informado pertence realmente ao cliente selecionado.
      */
     public static function pertenceAoCliente(int $veiculoId, int $clienteId): bool
     {

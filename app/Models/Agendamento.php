@@ -22,7 +22,7 @@ class Agendamento extends Model
     ];
 
     /**
-     * Converte automaticamente a coluna data_hora para objeto Carbon (Data/Hora).
+     * Converte automaticamente a coluna data_hora para instância Carbon (Data/Hora).
      */
     protected $casts = [
         'data_hora' => 'datetime',

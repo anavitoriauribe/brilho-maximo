@@ -12,7 +12,7 @@ class AgendamentoController extends Controller
 {
     /**
      * Lista todos os agendamentos ordenados por data e horário,
-     * carregando os relacionamentos (Eager Loading).
+     * carregando os relacionamentos (Eager Loading) para otimizar consultas.
      */
     public function index()
     {
@@ -36,7 +36,7 @@ class AgendamentoController extends Controller
     }
 
     /**
-     * Valida as regras de negócio e salva um novo agendamento no PostgreSQL.
+     * Valida as regras de negócio e salva um novo agendamento no banco de dados.
      */
     public function store(Request $request)
     {
@@ -46,6 +46,14 @@ class AgendamentoController extends Controller
 
         return redirect()->route('agendamentos.index')
             ->with('success', 'Agendamento cadastrado com sucesso!');
+    }
+
+    /**
+     * Redireciona a rota show diretamente para o formulário de edição.
+     */
+    public function show(Agendamento $agendamento)
+    {
+        return redirect()->route('agendamentos.edit', $agendamento);
     }
 
     /**
@@ -74,7 +82,7 @@ class AgendamentoController extends Controller
     }
 
     /**
-     * Remove um agendamento do banco de dados.
+     * Exclui um agendamento do banco de dados.
      */
     public function destroy(Agendamento $agendamento)
     {
@@ -86,10 +94,14 @@ class AgendamentoController extends Controller
 
     /**
      * Centraliza a validação HTTP e aciona as regras de domínio dos Models (DRY).
+     *
+     * @param  Request   $request
+     * @param  int|null  $ignorarId  ID do próprio agendamento na edição para não bloquear a si mesmo.
+     * @return array
      */
     private function validarAgendamento(Request $request, ?int $ignorarId = null): array
     {
-        // 1. Validação dos campos e bloqueio de datas/horários que já passaram
+        // 1. Validação dos campos obrigatórios e bloqueio de datas/horários que já passaram
         $dados = $request->validate([
             'cliente_id'  => 'required|exists:clientes,id',
             'veiculo_id'  => 'required|exists:veiculos,id',
@@ -112,7 +124,7 @@ class AgendamentoController extends Controller
                 ->throwResponse();
         }
 
-        // 3. Regra de domínio (Model Agendamento): impede conflito no mesmo dia e horário
+        // 3. Regra de domínio (Model Agendamento): impede conflito de agenda no mesmo dia e horário
         if (! Agendamento::horarioDisponivel($dados['data_hora'], $ignorarId)) {
             back()->withInput()
                 ->withErrors(['data_hora' => 'Já existe um agendamento ativo para este mesmo dia e horário.'])
