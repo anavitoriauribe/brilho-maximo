@@ -4,13 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Agendamento;
 use App\Models\Cliente;
-use App\Models\Veiculo;
 use App\Models\Servico;
+use App\Models\Veiculo;
 use Illuminate\Http\Request;
 
 class AgendamentoController extends Controller
 {
-    // Lista os agendamentos em ordem cronológica com cliente, veículo e serviço
+    /**
+     * Lista todos os agendamentos ordenados por data e horário,
+     * carregando os relacionamentos (Eager Loading).
+     */
     public function index()
     {
         $agendamentos = Agendamento::with(['cliente', 'veiculo', 'servico'])
@@ -20,7 +23,9 @@ class AgendamentoController extends Controller
         return view('agendamentos.index', compact('agendamentos'));
     }
 
-    // Carrega clientes, veículos e serviços para preencher os selects do formulário
+    /**
+     * Exibe o formulário de cadastro de um novo agendamento.
+     */
     public function create()
     {
         $clientes = Cliente::orderBy('nome')->get();
@@ -30,24 +35,22 @@ class AgendamentoController extends Controller
         return view('agendamentos.create', compact('clientes', 'veiculos', 'servicos'));
     }
 
-    // Valida e registra o novo agendamento
+    /**
+     * Valida as regras de negócio e salva um novo agendamento no PostgreSQL.
+     */
     public function store(Request $request)
     {
-        $dados = $request->validate([
-            'cliente_id' => 'required|exists:clientes,id',
-            'veiculo_id' => 'required|exists:veiculos,id',
-            'servico_id' => 'required|exists:servicos,id',
-            'data_hora' => 'required|date',
-            'status' => 'required|in:pendente,em_andamento,concluido,cancelado',
-            'observacoes' => 'nullable|string',
-        ]);
+        $dados = $this->validarAgendamento($request);
 
         Agendamento::create($dados);
 
-        return redirect()->route('agendamentos.index')->with('sucesso', 'Agendamento realizado com sucesso!');
+        return redirect()->route('agendamentos.index')
+            ->with('success', 'Agendamento cadastrado com sucesso!');
     }
 
-    // Exibe o formulário de edição do agendamento
+    /**
+     * Exibe o formulário de edição de um agendamento existente.
+     */
     public function edit(Agendamento $agendamento)
     {
         $clientes = Cliente::orderBy('nome')->get();
@@ -57,27 +60,65 @@ class AgendamentoController extends Controller
         return view('agendamentos.edit', compact('agendamento', 'clientes', 'veiculos', 'servicos'));
     }
 
-    // Atualiza horário, serviço ou status do agendamento
+    /**
+     * Valida as regras de negócio e atualiza um agendamento existente.
+     */
     public function update(Request $request, Agendamento $agendamento)
     {
-        $dados = $request->validate([
-            'cliente_id' => 'required|exists:clientes,id',
-            'veiculo_id' => 'required|exists:veiculos,id',
-            'servico_id' => 'required|exists:servicos,id',
-            'data_hora' => 'required|date',
-            'status' => 'required|in:pendente,em_andamento,concluido,cancelado',
-            'observacoes' => 'nullable|string',
-        ]);
+        $dados = $this->validarAgendamento($request, $agendamento->id);
 
         $agendamento->update($dados);
 
-        return redirect()->route('agendamentos.index')->with('sucesso', 'Agendamento atualizado com sucesso!');
+        return redirect()->route('agendamentos.index')
+            ->with('success', 'Agendamento atualizado com sucesso!');
     }
 
-    // Exclui o agendamento do banco
+    /**
+     * Remove um agendamento do banco de dados.
+     */
     public function destroy(Agendamento $agendamento)
     {
         $agendamento->delete();
-        return redirect()->route('agendamentos.index')->with('sucesso', 'Agendamento excluído com sucesso!');
+
+        return redirect()->route('agendamentos.index')
+            ->with('success', 'Agendamento excluído com sucesso!');
+    }
+
+    /**
+     * Centraliza a validação HTTP e aciona as regras de domínio dos Models (DRY).
+     */
+    private function validarAgendamento(Request $request, ?int $ignorarId = null): array
+    {
+        // 1. Validação dos campos e bloqueio de datas/horários que já passaram
+        $dados = $request->validate([
+            'cliente_id'  => 'required|exists:clientes,id',
+            'veiculo_id'  => 'required|exists:veiculos,id',
+            'servico_id'  => 'required|exists:servicos,id',
+            'data_hora'   => 'required|date|after:now',
+            'status'      => 'required|string|max:50',
+            'observacoes' => 'nullable|string|max:500',
+        ], [
+            'cliente_id.required' => 'Selecione um cliente.',
+            'veiculo_id.required' => 'Selecione um veículo.',
+            'servico_id.required' => 'Selecione um serviço.',
+            'data_hora.required'  => 'Informe a data e o horário do agendamento.',
+            'data_hora.after'     => 'Não é possível agendar para uma data ou horário que já passou.',
+        ]);
+
+        // 2. Regra de domínio (Model Veiculo): impede vincular carro de um cliente a outro
+        if (! Veiculo::pertenceAoCliente($dados['veiculo_id'], $dados['cliente_id'])) {
+            back()->withInput()
+                ->withErrors(['veiculo_id' => 'O veículo selecionado não pertence ao cliente informado.'])
+                ->throwResponse();
+        }
+
+        // 3. Regra de domínio (Model Agendamento): impede conflito no mesmo dia e horário
+        if (! Agendamento::horarioDisponivel($dados['data_hora'], $ignorarId)) {
+            back()->withInput()
+                ->withErrors(['data_hora' => 'Já existe um agendamento ativo para este mesmo dia e horário.'])
+                ->throwResponse();
+        }
+
+        return $dados;
     }
 }
