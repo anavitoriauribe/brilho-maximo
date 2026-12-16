@@ -3,6 +3,13 @@
 Sistema web completo desenvolvido para o gerenciamento de serviços, clientes, veículos e agendamentos de uma estética automotiva, unindo uma vitrine moderna em identidade visual **Dark & Gold** com controle operacional integrado.
 
 ---
+## 🌐 Demonstração Online
+
+Acesse o sistema em produção: **[Brilho Máximo — Web App](https://brilho-maximo.onrender.com/servicos)**
+
+> *Nota: Como a aplicação está hospedada no plano gratuito do Render, o primeiro acesso após 15 minutos de inatividade pode levar cerca de 30 a 50 segundos para iniciar o servidor.*
+
+---
 
 ## 🚀 Funcionalidades
 
