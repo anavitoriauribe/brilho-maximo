@@ -56,10 +56,14 @@ class Agendamento extends Model
      * Regra de domínio: verifica se o dia e horário estão livres para agendamento
      * (ignora agendamentos cancelados e desconsidera o próprio ID durante uma edição).
      */
+    /**
+     * Regra de domínio: verifica se o dia e horário estão livres para agendamento
+     * (ignora agendamentos cancelados e desconsidera o próprio ID durante uma edição).
+     */
     public static function horarioDisponivel(string $dataHora, ?int $ignorarId = null): bool
     {
         return ! self::where('data_hora', $dataHora)
-            ->where('status', '!=', 'Cancelado')
+            ->whereNotIn('status', ['cancelado', 'Cancelado'])
             ->when($ignorarId, fn ($q) => $q->where('id', '!=', $ignorarId))
             ->exists();
     }
